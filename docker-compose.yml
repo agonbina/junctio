@@ -12,12 +12,13 @@ services:
     expose:
       - "3000"
     environment:
-      JUNCTIO_SECRET: ${JUNCTIO_SECRET:?set JUNCTIO_SECRET}
-      JUNCTIO_BASE_URL: ${JUNCTIO_BASE_URL:-}
+      # Keys match the Dokploy env block — values stay in Dokploy UI, not git.
+      JUNCTIO_SECRET: ${JUNCTIO_SECRET}
+      JUNCTIO_BASE_URL: ${JUNCTIO_BASE_URL}
+      JUNCTIO_TRUST_PROXY: ${JUNCTIO_TRUST_PROXY}
       JUNCTIO_ADMIN_TOKEN: ${JUNCTIO_ADMIN_TOKEN:-}
       JUNCTIO_OAUTH_ISSUER: ${JUNCTIO_OAUTH_ISSUER:-}
       JUNCTIO_OAUTH_AUDIENCE: ${JUNCTIO_OAUTH_AUDIENCE:-}
-      JUNCTIO_TRUST_PROXY: ${JUNCTIO_TRUST_PROXY:-true}
       JUNCTIO_DOCKER_SOCKET: ${JUNCTIO_DOCKER_SOCKET:-/var/run/docker.sock}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     volumes:
@@ -30,7 +31,18 @@ services:
     tmpfs:
       - /tmp
     read_only: true
+    networks:
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    external: true
 
 volumes:
+  # Pin existing Dokploy volumes (infra-junctio-1l8n5z compose project).
   junctio-data:
+    name: infra-junctio-1l8n5z_junctio-data
+    external: true
   junctio-cache:
+    name: infra-junctio-1l8n5z_junctio-cache
+    external: true
